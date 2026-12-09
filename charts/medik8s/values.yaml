@@ -51,6 +51,9 @@ snr:
       memory: 110Mi
   nodeSelector: {}
   tolerations: []
+  ## SelfNodeRemediationConfig spec, rendered as-is: any upstream field is
+  ## accepted, including ones not listed here.
+  ## See https://github.com/medik8s/self-node-remediation (SelfNodeRemediationConfig CRD).
   config:
     safeTimeToAssumeNodeRebootedSeconds: 60
     isSoftwareRebootEnabled: true
