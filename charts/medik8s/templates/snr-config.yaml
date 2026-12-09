@@ -11,17 +11,7 @@ metadata:
     "helm.sh/hook": post-install,post-upgrade
     "helm.sh/hook-weight": "10"
 spec:
-  safeTimeToAssumeNodeRebootedSeconds: {{ .Values.snr.config.safeTimeToAssumeNodeRebootedSeconds }}
-  isSoftwareRebootEnabled: {{ .Values.snr.config.isSoftwareRebootEnabled }}
-  watchdogFilePath: {{ .Values.snr.config.watchdogFilePath | quote }}
-  hostPort: {{ .Values.snr.config.hostPort }}
-  apiCheckInterval: {{ .Values.snr.config.apiCheckInterval | quote }}
-  apiServerTimeout: {{ .Values.snr.config.apiServerTimeout | quote }}
-  peerApiServerTimeout: {{ .Values.snr.config.peerApiServerTimeout | quote }}
-  peerDialTimeout: {{ .Values.snr.config.peerDialTimeout | quote }}
-  peerRequestTimeout: {{ .Values.snr.config.peerRequestTimeout | quote }}
-  peerUpdateInterval: {{ .Values.snr.config.peerUpdateInterval | quote }}
-  maxApiErrorThreshold: {{ .Values.snr.config.maxApiErrorThreshold }}
+  {{- toYaml .Values.snr.config | nindent 2 }}
 ---
 apiVersion: self-node-remediation.medik8s.io/v1alpha1
 kind: SelfNodeRemediationTemplate
