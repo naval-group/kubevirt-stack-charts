@@ -13,7 +13,7 @@ Community Helm charts for [KubeVirt](https://kubevirt.io) on vanilla Kubernetes.
 
 | Chart | Upstream Project | Description | Version |
 |---|---|---|---|
-| [kubevirt](charts/kubevirt) | [kubevirt/kubevirt](https://github.com/kubevirt/kubevirt) | Core virtualization platform | v1.8.4 |
+| [kubevirt](charts/kubevirt) | [kubevirt/kubevirt](https://github.com/kubevirt/kubevirt) | Core virtualization platform | v1.10.0 |
 | [cdi](charts/cdi) | [kubevirt/containerized-data-importer](https://github.com/kubevirt/containerized-data-importer) | Disk image management | v1.65.0 |
 | [multus](charts/multus) | [k8snetworkplumbingwg/multus-cni](https://github.com/k8snetworkplumbingwg/multus-cni) | Multi-network CNI (standalone or RKE2 HelmChartConfig) | v4.1.4 |
 | [whereabouts](charts/whereabouts) | [k8snetworkplumbingwg/whereabouts](https://github.com/k8snetworkplumbingwg/whereabouts) | Cluster-wide CNI IPAM plugin | v0.9.4 |

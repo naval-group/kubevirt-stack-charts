@@ -6,7 +6,7 @@ global:
 
 ## Defaults to global.kubevirtNamespace
 namespace: ""
-version: v1.8.4
+version: v1.10.0
 
 operator:
   replicas: 2
@@ -42,8 +42,16 @@ exportProxy:
     certManager:
       issuerRef: {}
 
+## KubeVirt CR spec. Keys not listed here are passed through as-is to the CR
+## spec, e.g. workloads, infra, uninstallStrategy, synchronizationPlacement.
 cr:
+  ## KubeVirtConfiguration (spec.configuration of the KubeVirt CR), rendered
+  ## as-is: any upstream field is accepted, e.g. vmStateStorageClass, cpuModel,
+  ## defaultRuntimeClass, architectureConfiguration... Empty values are skipped.
   configuration:
+    ## Any upstream DeveloperConfiguration field is accepted as well.
+    ## Since KubeVirt 1.9 all Beta feature gates are enabled by default: opt out
+    ## with disabledFeatureGates, e.g. disabledFeatureGates: [VSOCK].
     developerConfiguration:
       featureGates: []
       ## Use software emulation for VMs (no /dev/kvm required).
