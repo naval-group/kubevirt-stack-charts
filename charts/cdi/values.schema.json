@@ -193,9 +193,8 @@
       "properties": {
         "config": {
           "title": "Config",
-          "description": "CDI configuration settings applied to the CDI custom resource.",
+          "description": "CDIConfigSpec applied to the CDI custom resource. Rendered as-is: any upstream field (scratchSpaceStorageClass, uploadProxyURLOverride, filesystemOverhead, ...) is accepted.",
           "type": "object",
-          "additionalProperties": false,
           "properties": {
             "featureGates": {
               "title": "Feature Gates",

@@ -10,60 +10,41 @@ spec:
   certificateRotateStrategy:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- /* cr.configuration is the KubeVirtConfiguration, rendered as-is so any upstream field
+       is accepted. Empty values are dropped; a few keys get chart-specific handling below. */}}
+  {{- $configuration := dict }}
+  {{- range $k, $v := (.Values.cr.configuration | default dict) }}
+    {{- if or $v (kindIs "bool" $v) (kindIs "float64" $v) (kindIs "int" $v) (kindIs "int64" $v) }}
+      {{- $_ := set $configuration $k $v }}
+    {{- end }}
+  {{- end }}
+  {{- /* developerConfiguration: featureGates always rendered, useEmulation only when true */}}
+  {{- $dev := deepCopy (.Values.cr.configuration.developerConfiguration | default dict) }}
+  {{- $_ := set $dev "featureGates" ($dev.featureGates | default list) }}
+  {{- if not $dev.useEmulation }}
+    {{- $_ := unset $dev "useEmulation" }}
+  {{- end }}
+  {{- $_ := set $configuration "developerConfiguration" $dev }}
+  {{- /* supportContainerResources: chart map keyed by type -> upstream list of {type, resources} */}}
+  {{- $_ := unset $configuration "supportContainerResources" }}
+  {{- $supportTypes := dict
+    "containerDisk" "container-disk" "hotplugDisk" "hotplug-disk" "virtiofs" "virtiofs"
+    "sidecar" "sidecar" "vmExport" "vmexport" "guestConsoleLog" "guest-console-log"
+  }}
+  {{- $support := list }}
+  {{- range $key := keys $supportTypes | sortAlpha }}
+    {{- with get ($.Values.cr.configuration.supportContainerResources | default dict) $key }}
+      {{- $support = append $support (dict "type" (get $supportTypes $key) "resources" .) }}
+    {{- end }}
+  {{- end }}
+  {{- with $support }}
+    {{- $_ := set $configuration "supportContainerResources" . }}
+  {{- end }}
+  {{- if not (hasKey $configuration "imagePullPolicy") }}
+    {{- $_ := set $configuration "imagePullPolicy" .Values.cr.imagePullPolicy }}
+  {{- end }}
   configuration:
-    developerConfiguration:
-      {{- with .Values.cr.configuration.developerConfiguration.featureGates }}
-      featureGates:
-        {{- toYaml . | nindent 8 }}
-      {{- else }}
-      featureGates: []
-      {{- end }}
-      {{- if .Values.cr.configuration.developerConfiguration.useEmulation }}
-      useEmulation: true
-      {{- end }}
-    {{- with .Values.cr.configuration.mediatedDevicesConfiguration }}
-    mediatedDevicesConfiguration:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- with .Values.cr.configuration.network }}
-    network:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- with .Values.cr.configuration.migrations }}
-    migrations:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- with .Values.cr.configuration.liveUpdateConfiguration }}
-    liveUpdateConfiguration:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- with .Values.cr.configuration.evictionStrategy }}
-    evictionStrategy: {{ . }}
-    {{- end }}
-    {{- with .Values.cr.configuration.permittedHostDevices }}
-    permittedHostDevices:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- /* map keyed by support container type -> upstream list of {type, resources} */}}
-    {{- $supportTypes := dict
-      "containerDisk" "container-disk" "hotplugDisk" "hotplug-disk" "virtiofs" "virtiofs"
-      "sidecar" "sidecar" "vmExport" "vmexport" "guestConsoleLog" "guest-console-log"
-    }}
-    {{- $support := list }}
-    {{- range $key := keys $supportTypes | sortAlpha }}
-      {{- with get ($.Values.cr.configuration.supportContainerResources | default dict) $key }}
-        {{- $support = append $support (dict "type" (get $supportTypes $key) "resources" .) }}
-      {{- end }}
-    {{- end }}
-    {{- with $support }}
-    supportContainerResources:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    {{- with .Values.cr.configuration.seccompConfiguration }}
-    seccompConfiguration:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
-    imagePullPolicy: {{ .Values.cr.imagePullPolicy }}
+    {{- toYaml $configuration | nindent 4 }}
   {{- /* cr.componentResources -> strategic-merge patches appended to cr.customizeComponents.patches */}}
   {{- /* TODO: switch to upstream KubeVirt CR fields for per-component resources once they are
        implemented, and drop these generated patches. Container names below are tied to the
@@ -112,4 +93,16 @@ spec:
   {{- with .Values.cr.workloadUpdateStrategy }}
   workloadUpdateStrategy:
     {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- /* Any other cr.* key is a KubeVirt spec field passed through as-is
+       (e.g. workloads, infra, uninstallStrategy, synchronizationPlacement). */}}
+  {{- $handled := list "certificateRotateStrategy" "componentResources" "configuration" "customizeComponents" "imagePullPolicy" "monitorAccount" "monitorNamespace" "workloadUpdateStrategy" }}
+  {{- range $k, $v := .Values.cr }}
+    {{- if and (not (has $k $handled)) (or $v (kindIs "bool" $v) (kindIs "float64" $v) (kindIs "int" $v) (kindIs "int64" $v)) }}
+  {{ $k }}:
+    {{- if or (kindIs "map" $v) (kindIs "slice" $v) }}
+    {{- toYaml $v | nindent 4 }}
+    {{- else }} {{ $v | toJson }}
+    {{- end }}
+    {{- end }}
   {{- end }}
