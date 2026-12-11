@@ -20,7 +20,7 @@ SKIP_DOWNLOAD=false
 #                "raw"     = direct CRD file URL
 #                "dir"     = clone repo + copy directory
 SOURCES=(
-  "kubevirt|v1.8.1|release|https://github.com/kubevirt/kubevirt/releases/download/v1.8.1/kubevirt-operator.yaml"
+  "kubevirt|v1.10.0|release|https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml"
   "cdi|v1.65.0|release|https://github.com/kubevirt/containerized-data-importer/releases/download/v1.65.0/cdi-operator.yaml"
   "multus|main|raw|https://raw.githubusercontent.com/k8snetworkplumbingwg/network-attachment-definition-client/master/artifacts/networks-crd.yaml"
   "ipam-controller|main|raw|https://raw.githubusercontent.com/k8snetworkplumbingwg/ipamclaims/main/artifacts/k8s.cni.cncf.io_ipamclaims.yaml"
