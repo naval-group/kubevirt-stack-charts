@@ -104,6 +104,21 @@ entries:
   cdi:
   - apiVersion: v2
     appVersion: 1.65.0
+    created: "2026-12-11T14:12:14.68286155Z"
+    description: Containerized Data Importer — disk image management for KubeVirt
+    digest: 661cf1d3be266137e01ae4993565f2b74fad8087689517c7e74c537e88eab951
+    home: https://kubevirt.io
+    icon: https://raw.githubusercontent.com/kubevirt/containerized-data-importer/main/assets/cdi_logo.png
+    kubeVersion: '>=1.30.0-0'
+    name: cdi
+    sources:
+    - https://github.com/kubevirt/containerized-data-importer
+    type: application
+    urls:
+    - https://github.com/naval-group/kubevirt-stack-charts/releases/download/v0.6.0/cdi-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
+    appVersion: 1.65.0
     created: "2026-11-25T16:23:02.770026546Z"
     description: Containerized Data Importer — disk image management for KubeVirt
     digest: b343c8f101b239b941b42398ec0cf6ab9dd2df587a5f5790e495412b32c0f0a7
@@ -341,6 +356,21 @@ entries:
     version: 0.2.0
   kubevirt:
   - apiVersion: v2
+    appVersion: 1.10.0
+    created: "2026-12-11T14:12:14.686440259Z"
+    description: KubeVirt operator and CR — core VM lifecycle management
+    digest: 7f712062b915428180e4e63c62458ede0733b27480e44586033899ca652fc25b
+    home: https://kubevirt.io
+    icon: https://raw.githubusercontent.com/cncf/artwork/main/projects/kubevirt/icon/color/kubevirt-icon-color.svg
+    kubeVersion: '>=1.34.0-0'
+    name: kubevirt
+    sources:
+    - https://github.com/kubevirt/kubevirt
+    type: application
+    urls:
+    - https://github.com/naval-group/kubevirt-stack-charts/releases/download/v0.6.0/kubevirt-0.5.0.tgz
+    version: 0.5.0
+  - apiVersion: v2
     appVersion: 1.8.4
     created: "2026-11-25T16:23:02.780259748Z"
     description: KubeVirt operator and CR — core VM lifecycle management
@@ -467,6 +497,21 @@ entries:
     - https://github.com/naval-group/kubevirt-stack-charts/releases/download/v0.2.0/kubevirt-vm-templates-0.2.0.tgz
     version: 0.2.0
   medik8s:
+  - apiVersion: v2
+    appVersion: 0.12.0
+    created: "2026-12-11T14:12:14.686967784Z"
+    description: Medik8s node health management - NHC, FAR, SNR as toggleable components
+    digest: 77c1395fe80b53d3687c6fe4230dd48d35f830ca080b8fb3bf93d5b910e343e3
+    kubeVersion: '>=1.25.0-0'
+    name: medik8s
+    sources:
+    - https://github.com/medik8s/node-healthcheck-operator
+    - https://github.com/medik8s/fence-agents-remediation
+    - https://github.com/medik8s/self-node-remediation
+    type: application
+    urls:
+    - https://github.com/naval-group/kubevirt-stack-charts/releases/download/v0.6.0/medik8s-0.3.0.tgz
+    version: 0.3.0
   - apiVersion: v2
     appVersion: 0.12.0
     created: "2026-10-19T19:46:07.579168433Z"
@@ -601,4 +646,4 @@ entries:
     urls:
     - https://github.com/naval-group/kubevirt-stack-charts/releases/download/v0.3.0/whereabouts-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-25T16:23:02.766648982Z"
+generated: "2026-12-11T14:12:14.6810087Z"
