@@ -89,7 +89,7 @@
       "title": "KubeVirt Version",
       "description": "Version tag of the KubeVirt release to deploy.",
       "type": "string",
-      "default": "v1.8.4"
+      "default": "v1.10.0"
     },
     "operator": {
       "title": "Operator Settings",
@@ -313,21 +313,18 @@
     },
     "cr": {
       "title": "KubeVirt Custom Resource",
-      "description": "Settings applied to the KubeVirt CR that the operator reconciles.",
+      "description": "Settings applied to the KubeVirt CR that the operator reconciles. Keys not handled by the chart are passed through as-is to the KubeVirt CR spec (e.g. workloads, infra, uninstallStrategy, synchronizationPlacement).",
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "configuration": {
           "title": "Configuration",
-          "description": "KubeVirtConfiguration spec passed directly into the KubeVirt CR.",
+          "description": "KubeVirtConfiguration passed into the KubeVirt CR. Rendered as-is: any upstream field (vmStateStorageClass, defaultRuntimeClass, cpuModel, architectureConfiguration, ...) is accepted.",
           "type": "object",
-          "additionalProperties": false,
           "properties": {
             "developerConfiguration": {
               "title": "Developer Configuration",
-              "description": "Developer-oriented configuration options.",
+              "description": "Developer-oriented configuration options. Any upstream DeveloperConfiguration field is accepted.",
               "type": "object",
-              "additionalProperties": false,
               "properties": {
                 "featureGates": {
                   "title": "Feature Gates",
