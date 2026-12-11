@@ -5,19 +5,19 @@ metadata:
   labels:
     {{- include "kubevirt-stack.labels" . | nindent 4 }}
 spec:
+  {{- /* cr.config is the CDIConfigSpec, rendered as-is so any upstream field is accepted.
+       Empty values are dropped; featureGates falls back to the chart defaults. */}}
+  {{- $config := dict }}
+  {{- range $k, $v := (.Values.cr.config | default dict) }}
+    {{- if or $v (kindIs "bool" $v) (kindIs "float64" $v) (kindIs "int" $v) (kindIs "int64" $v) }}
+      {{- $_ := set $config $k $v }}
+    {{- end }}
+  {{- end }}
+  {{- if not $config.featureGates }}
+    {{- $_ := set $config "featureGates" (list "HonorWaitForFirstConsumer" "WebhookPvcRendering") }}
+  {{- end }}
   config:
-    {{- with .Values.cr.config.featureGates }}
-    featureGates:
-      {{- toYaml . | nindent 6 }}
-    {{- else }}
-    featureGates:
-      - HonorWaitForFirstConsumer
-      - WebhookPvcRendering
-    {{- end }}
-    {{- with .Values.cr.config.podResourceRequirements }}
-    podResourceRequirements:
-      {{- toYaml . | nindent 6 }}
-    {{- end }}
+    {{- toYaml $config | nindent 4 }}
   {{- /* cr.componentResources -> strategic-merge patches appended to cr.customizeComponents.patches */}}
   {{- /* TODO: switch to upstream CDI CR fields for per-component resources once they are
        implemented, and drop these generated patches. Container names below are tied to the

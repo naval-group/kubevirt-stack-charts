@@ -34,6 +34,10 @@ uploadProxy:
       issuerRef: {}
 
 cr:
+  ## CDIConfigSpec (spec.config of the CDI CR), rendered as-is: any upstream
+  ## field is accepted, e.g. scratchSpaceStorageClass, uploadProxyURLOverride,
+  ## filesystemOverhead, importProxy, tlsSecurityProfile...
+  ## Empty values are skipped; empty featureGates = chart defaults.
   config:
     featureGates: []
     ## Resource requirements for CDI importer/cloner pods
