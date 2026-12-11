@@ -13,25 +13,26 @@ Community Helm charts for [KubeVirt](https://kubevirt.io) on vanilla Kubernetes.
 
 | Chart | Upstream Project | Description | Version |
 |---|---|---|---|
-| [kubevirt](charts/kubevirt) | [kubevirt/kubevirt](https://github.com/kubevirt/kubevirt) | Core virtualization platform | v1.8.4 |
+| [kubevirt](charts/kubevirt) | [kubevirt/kubevirt](https://github.com/kubevirt/kubevirt) | Core virtualization platform | v1.10.0 |
 | [cdi](charts/cdi) | [kubevirt/containerized-data-importer](https://github.com/kubevirt/containerized-data-importer) | Disk image management | v1.65.0 |
 | [multus](charts/multus) | [k8snetworkplumbingwg/multus-cni](https://github.com/k8snetworkplumbingwg/multus-cni) | Multi-network CNI (standalone or RKE2 HelmChartConfig) | v4.1.4 |
 | [whereabouts](charts/whereabouts) | [k8snetworkplumbingwg/whereabouts](https://github.com/k8snetworkplumbingwg/whereabouts) | Cluster-wide CNI IPAM plugin | v0.9.4 |
-| [kubemacpool](charts/kubemacpool) | [k8snetworkplumbingwg/kubemacpool](https://github.com/k8snetworkplumbingwg/kubemacpool) | MAC address allocation for VMs | v0.45.0 |
+| [kubemacpool](charts/kubemacpool) | [k8snetworkplumbingwg/kubemacpool](https://github.com/k8snetworkplumbingwg/kubemacpool) | MAC address allocation for VMs | v0.51.1 |
 | [butane-operator](charts/butane-operator) | [Naval-Group/butane-operator](https://github.com/Naval-Group/butane-operator) | Butane/Ignition transpiler for CoreOS VMs | v0.1.1-rc2 |
 | [vm-console-proxy](charts/vm-console-proxy) | [kubevirt/vm-console-proxy](https://github.com/kubevirt/vm-console-proxy) | Token-based VNC/serial console proxy | v0.8.0 |
 | [ipam-controller](charts/ipam-controller) | [kubevirt/ipam-extensions](https://github.com/kubevirt/ipam-extensions) | Persistent VM IP addresses | v0.6.1 |
 | [delete-protection](charts/delete-protection) | — | Prevent accidental VM deletion (ValidatingAdmissionPolicy) | v1.8.1 |
 | [monitoring](charts/monitoring) | — | ServiceMonitors and PrometheusRules for KubeVirt/CDI | v1.8.1 |
-| [hostpath-provisioner](charts/hostpath-provisioner) | [kubevirt/hostpath-provisioner-operator](https://github.com/kubevirt/hostpath-provisioner-operator) | HostPath CSI storage for dev/test environments | v0.25.0 |
+| [hostpath-provisioner](charts/hostpath-provisioner) | [kubevirt/hostpath-provisioner-operator](https://github.com/kubevirt/hostpath-provisioner-operator) | HostPath CSI storage for dev/test environments | v0.26.0 |
 | [aaq](charts/aaq) | [kubevirt/application-aware-quota](https://github.com/kubevirt/application-aware-quota) | Application-Aware Quota for VM resource management | v1.7.0 |
 | [forklift](charts/forklift) | [kubev2v/forklift](https://github.com/kubev2v/forklift) | VM migration from external platforms (with inventory proxy) | release-2.12 |
+| [medik8s](charts/medik8s) | [medik8s](https://github.com/medik8s) | Node health checks and remediation (NHC, FAR, SNR) | NHC v0.12.0, FAR v0.8.0, SNR v0.13.0 |
 | [cloud-provider-kubevirt](charts/cloud-provider-kubevirt) | [kubevirt/cloud-provider-kubevirt](https://github.com/kubevirt/cloud-provider-kubevirt) | Kubernetes cloud provider for KubeVirt | v0.6.0 |
 | [vm-templates](charts/vm-templates) | [kubevirt/virt-template](https://github.com/kubevirt/virt-template) | Common VM templates (Fedora, Ubuntu, CentOS, Windows) | v1.8.1 |
 
 ## Prerequisites
 
-- Kubernetes >= 1.30
+- Kubernetes >= 1.30 (>= 1.34 for the kubevirt chart, required by KubeVirt 1.9+)
 - Helm >= 3.x
 - [cert-manager](https://cert-manager.io) (required by IPAM Controller, HostPath Provisioner)
 
@@ -77,6 +78,9 @@ helm install aaq charts/aaq -n aaq --create-namespace
 
 # VM Migration (Forklift)
 helm install forklift charts/forklift -n konveyor-forklift --create-namespace
+
+# Node health checks and remediation (NHC + FAR + SNR, each toggleable)
+helm install medik8s charts/medik8s -n medik8s-system --create-namespace
 ```
 
 Verify:
@@ -90,6 +94,33 @@ kubectl get storageprofile          # Should show "hostpath-csi" (if HPP install
 ## Configuration
 
 Each chart has its own `values.yaml` and `values.schema.json` for full validation. Run `helm show values charts/<name>` to see all options.
+
+### Upstream Configuration Passthrough
+
+Blocks that mirror an upstream CR spec are rendered as-is, so any upstream field can be set, including ones the chart does not list in `values.yaml`:
+
+| Chart | Values key | Rendered into |
+|---|---|---|
+| kubevirt | `cr.configuration` (incl. `developerConfiguration`) | `KubeVirt.spec.configuration` |
+| kubevirt | any other `cr.*` key not handled by the chart (`workloads`, `infra`, `uninstallStrategy`, ...) | `KubeVirt.spec` |
+| cdi | `cr.config` | `CDI.spec.config` |
+| medik8s | `snr.config` | `SelfNodeRemediationConfig.spec` |
+
+```yaml
+# kubevirt: place virt-handler on virtualization nodes and opt out of a Beta feature gate
+cr:
+  workloads:
+    nodePlacement:
+      nodeSelector:
+        node-role.kubernetes.io/virt: ""
+  configuration:
+    vmStateStorageClass: ceph-rbd
+    developerConfiguration:
+      disabledFeatureGates:
+        - VSOCK
+```
+
+Since KubeVirt 1.9 all Beta feature gates are enabled by default; use `disabledFeatureGates` to opt out.
 
 ### Custom Namespaces
 
@@ -223,7 +254,7 @@ Charts that depend on external CRDs include built-in validation and fail with a 
 
 ## Values Schema
 
-All values are validated via `values.schema.json` (every chart). Run `helm lint charts/<name>` to validate your configuration. Invalid MAC addresses, unknown fields, wrong types — all caught at lint time.
+All values are validated via `values.schema.json` (every chart). Run `helm lint charts/<name>` to validate your configuration. Invalid MAC addresses, unknown chart-level fields, wrong types — all caught at lint time. Upstream passthrough blocks (see [Upstream Configuration Passthrough](#upstream-configuration-passthrough)) accept any field and are validated by the upstream CRD at apply time.
 
 ## UI
 
