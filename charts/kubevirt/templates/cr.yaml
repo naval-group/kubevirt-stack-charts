@@ -54,7 +54,7 @@ spec:
     "virtController"         (dict "kind" "Deployment" "name" "virt-controller" "container" "virt-controller")
     "virtHandler"            (dict "kind" "DaemonSet" "name" "virt-handler" "container" "virt-handler")
     "virtHandlerInit"        (dict "kind" "DaemonSet" "name" "virt-handler" "container" "virt-launcher" "init" true)
-    "virtHandlerPrHelper"    (dict "kind" "DaemonSet" "name" "virt-handler" "container" "pr-helper" "featureGate" "PersistentReservation")
+    "virtHandlerPrHelper"    (dict "kind" "DaemonSet" "name" "virt-handler" "container" "pr-helper" "prHelper" true)
     "virtExportProxy"        (dict "kind" "Deployment" "name" "virt-exportproxy" "container" "exportproxy")
     "virtSynchronizationController" (dict "kind" "Deployment" "name" "virt-synchronization-controller" "container" "sync")
     "virtTemplateApiserver"  (dict "kind" "Deployment" "name" "virt-template-apiserver" "container" "apiserver")
@@ -63,11 +63,19 @@ spec:
   {{- $customize := deepCopy (.Values.cr.customizeComponents | default dict) }}
   {{- $patches := $customize.patches | default list }}
   {{- $featureGates := .Values.cr.configuration.developerConfiguration.featureGates | default list }}
+  {{- /* pr-helper exists only when persistent reservation is enabled. Same logic as virt-operator:
+       persistentReservationConfiguration.enabled wins when set, else the PersistentReservation gate. */}}
+  {{- $prEnabled := has "PersistentReservation" $featureGates }}
+  {{- with (.Values.cr.configuration.persistentReservationConfiguration | default dict) }}
+    {{- if not (kindIs "invalid" .enabled) }}
+      {{- $prEnabled = .enabled }}
+    {{- end }}
+  {{- end }}
   {{- range $key := keys $targets | sortAlpha }}
     {{- $t := get $targets $key }}
     {{- /* A strategic-merge patch for a container that does not exist adds it without an image
-         and breaks the DaemonSet: skip containers whose feature gate is off. */}}
-    {{- if or (not (hasKey $t "featureGate")) (has $t.featureGate $featureGates) }}
+         and breaks the DaemonSet: skip pr-helper when it is not deployed. */}}
+    {{- if or (not (hasKey $t "prHelper")) $prEnabled }}
     {{- with get ($.Values.cr.componentResources | default dict) $key }}
       {{- $field := ternary "initContainers" "containers" (hasKey $t "init") }}
       {{- $podSpec := dict $field (list (dict "name" $t.container "resources" .)) }}
