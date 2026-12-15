@@ -121,10 +121,10 @@ cr:
     ## virt-launcher init container of the virt-handler DaemonSet
     virtHandlerInit: {}
     ## pr-helper container of the virt-handler DaemonSet (no upstream defaults).
-    ## Only applied when the PersistentReservation feature gate is enabled.
+    ## Only applied when pr-helper is deployed: configuration.persistentReservationConfiguration.enabled
+    ## is true, or it is unset and the PersistentReservation feature gate is listed.
     virtHandlerPrHelper: {}
     virtExportProxy: {}
-    ## Only deployed with the DecentralizedLiveMigration feature gate
     virtSynchronizationController: {}
     ## Only deployed with the Template feature gate
     virtTemplateApiserver: {}
